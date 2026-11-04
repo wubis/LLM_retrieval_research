@@ -1,0 +1,1 @@
+run	topic_id	retrieved_total	retrieved_at_20	judged_relevant	judged_irrelevant	unjudged	missing_slots	judged_at_20	ndcg_at_20	top_20_order_differs_from_submitted	top_20_membership_differs_from_submitted
