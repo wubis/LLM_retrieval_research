@@ -1,4 +1,4 @@
-# NeuCLIRBench MLIR offline baseline
+# NeuCLIRBench MLIR experiments
 
 Five public runs scored on all 105 topics in the multilingual retrieval qrels. The English query file contains 232 topics and the MLIR qrels determine the evaluation set.
 
@@ -11,6 +11,10 @@ Five public runs scored on all 105 topics in the multilingual retrieval qrels. T
 | Rank-K (QwQ) | 0.506010 | 0.506 | 98.95% | 1,161 | 917 | 22 |
 
 Counts are retrieval slots summed across topics. Each run supplied 2,100 top-20 results. All five runs match both the nDCG@20 and Judged@20 reported in Table 4 at the paper's precision. MILCO has the lowest aggregate coverage in this set. On topic 342, coverage ranges from 25% to 45% across the five runs. [NeuCLIRBench, Table 4](https://arxiv.org/html/2511.14758v1#S4.T4)
+
+## Rank discount comparison
+
+We rescored the same top 20 under logarithmic discounting and uniform weighting. Rank-K (QwQ) leads under log discounting. Rank1 leads under uniform weighting by 0.00098, and omitting one topic can reverse that lead. See the [comparison and topic analysis](results/discount_comparison.md).
 
 ## Inputs
 
@@ -60,10 +64,18 @@ python3 neuclir_mlir/evaluate.py
 
 Use `--download` to retrieve any missing inputs from the pinned revision. Pass `--trec-eval /path/to/trec_eval` with version 9.0.8 to repeat the independent check. The verification fields record whether that executable was used. Pass `--output-dir /path/to/results` to preserve the existing result files.
 
+To regenerate the discount scores from the same inputs, run:
+
+```sh
+python3 neuclir_mlir/compare_discounts.py > /tmp/neuclir_discount_by_topic.tsv
+```
+
 | Output | Contents |
 | --- | --- |
 | [baseline.tsv](results/baseline.tsv) | Run-level scores, published references, and coverage totals |
 | [coverage_by_topic.tsv](results/coverage_by_topic.tsv) | 525 per-run/topic records with coverage counts, nDCG, and rank-order flags |
+| [discount_comparison.md](results/discount_comparison.md) | System rankings and the topics that shifted the top-two margin |
+| [discount_by_topic.tsv](results/discount_by_topic.tsv) | Both scores and gain totals for all 525 run–topic pairs |
 | [short_topics.tsv](results/short_topics.tsv) | Evaluated topics with fewer than 20 results, empty in this run |
 | [pilot_topics.tsv](results/pilot_topics.tsv) | Selected query texts and deduplicated counts |
 | [pilot_pool.jsonl](results/pilot_pool.jsonl) | 323 query–document pairs and their provenance |
