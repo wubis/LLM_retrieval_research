@@ -12,6 +12,20 @@ Five public runs scored on all 105 topics in the multilingual retrieval qrels. T
 
 Counts are retrieval slots summed across topics. Each run supplied 2,100 top-20 results. All five runs match both the nDCG@20 and Judged@20 reported in Table 4 at the paper's precision. MILCO has the lowest aggregate coverage in this set. On topic 342, coverage ranges from 25% to 45% across the five runs. [NeuCLIRBench, Table 4](https://arxiv.org/html/2511.14758v1#S4.T4)
 
+## Judgment coverage
+
+**99 of 105 topics averaged at least 90% coverage.** On 59 topics, every result in all five lists had a human judgment. Across all topics, 10,202 of 10,500 slots were judged (97.16%).
+
+For each topic we average Judged@20 across the five systems. Each list has 20 results, so the topic percentage equals the number of judged slots out of 100. A document retrieved by two systems counts once in each list. The [pilot pool](#pilot-pool) deduplicates documents separately.
+
+![Mean coverage by topic and judged counts for the six topics below 90%](results/neuclir_coverage.png)
+
+[Download PDF](results/neuclir_coverage.pdf) · [Underlying counts](results/coverage_by_topic.tsv) · [Plotting script](plot_coverage.py)
+
+Darker cells indicate more missing judgments. Topic 342 had only 5–9 judged results per system, for 32 judged slots overall. On topic 331, MILCO had 4 judged results while each other system had 20. Across all topics, MILCO accounted for 146 of the 298 unjudged slots.
+
+For these five runs, filling missing judgments can directly affect only 2.84% of retrieved slots. That share alone cannot tell us how much system rankings might change. The 59 fully judged topics offer a separate test of RCP scoring on already assessed documents. To isolate granularity, compare continuous and coarsened scores from the same judge on a fixed pool. Establishing which scores better predict report quality still requires downstream evaluation.
+
 ## Rank discount comparison
 
 We rescored the same top 20 under logarithmic discounting and uniform weighting. Rank-K (QwQ) leads under log discounting. Rank1 leads under uniform weighting by 0.00098, and omitting one topic can reverse that lead. See the [comparison and topic analysis](results/discount_comparison.md).
@@ -70,8 +84,16 @@ To regenerate the discount scores from the same inputs, run:
 python3 neuclir_mlir/compare_discounts.py > /tmp/neuclir_discount_by_topic.tsv
 ```
 
+To regenerate the coverage figure from the saved TSV, install the optional plotting dependencies and run the script from the repository root.
+
+```sh
+python3 -m pip install numpy matplotlib
+python3 neuclir_mlir/plot_coverage.py
+```
+
 | Output | Contents |
 | --- | --- |
+| [Coverage figure](results/neuclir_coverage.png) · [PDF](results/neuclir_coverage.pdf) | Topic coverage and per-system counts for topics below 90% |
 | [baseline.tsv](results/baseline.tsv) | Run-level scores, published references, and coverage totals |
 | [coverage_by_topic.tsv](results/coverage_by_topic.tsv) | 525 per-run/topic records with coverage counts, nDCG, and rank-order flags |
 | [discount_comparison.md](results/discount_comparison.md) | System rankings and the topics that shifted the top-two margin |
